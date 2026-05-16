@@ -1,0 +1,27 @@
+{
+  "name": "ssq-assistant",
+  "version": "1.0.0",
+  "description": "双色球预测和验奖助手",
+  "main": "server.js",
+  "bin": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "pkg": "pkg . --public --no-bytecode"
+  },
+  "pkg": {
+    "assets": [
+      "index.html"
+    ],
+    "outputPath": "dist"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "form-data": "^4.0.0",
+    "node-fetch": "^2.6.7",
+    "multer": "^1.4.5-lts.1"
+  },
+  "devDependencies": {
+    "pkg": "^5.8.1"
+  }
+}
