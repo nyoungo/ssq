@@ -1064,7 +1064,7 @@
                 
                 const results = [];
                 userNumbers.forEach((num, idx) => {
-                    const prize = calculatePrize(num.red, num.blue, targetDraw.reds, targetDraw.blue);
+                    const prize = calculatePrize(num.red, num.blue, targetDraw.reds, targetDraw.blue, targetDraw.issue);
                     results.push({
                         index: idx + 1,
                         userRed: num.red,
@@ -1219,18 +1219,50 @@
             return result;
         }
 
-        function calculatePrize(userRed, userBlue, drawRed, drawBlue) {
+        function calculatePrize(userRed, userBlue, drawRed, drawBlue, issue) {
             const redMatch = userRed.filter(n => drawRed.includes(n)).length;
             const blueMatch = userBlue === drawBlue ? 1 : 0;
 
-            if (redMatch === 6 && blueMatch === 1) return { level: 1, prize: 5000000 };
-            if (redMatch === 6 && blueMatch === 0) return { level: 2, prize: 200000 };
-            if (redMatch === 5 && blueMatch === 1) return { level: 3, prize: 3000 };
-            if ((redMatch === 5 && blueMatch === 0) || (redMatch === 4 && blueMatch === 1)) return { level: 4, prize: 200 };
-            if ((redMatch === 4 && blueMatch === 0) || (redMatch === 3 && blueMatch === 1)) return { level: 5, prize: 10 };
-            if (blueMatch === 1) return { level: 6, prize: 5 };
+            // 基础奖项
+            let prizeLevel = 0;
+            let prizeAmount = 0;
 
-            return { level: 0, prize: 0 };
+            if (redMatch === 6 && blueMatch === 1) {
+                prizeLevel = 1;
+                prizeAmount = 5000000;
+            } else if (redMatch === 6 && blueMatch === 0) {
+                prizeLevel = 2;
+                prizeAmount = 200000;
+            } else if (redMatch === 5 && blueMatch === 1) {
+                prizeLevel = 3;
+                prizeAmount = 3000;
+            } else if ((redMatch === 5 && blueMatch === 0) || (redMatch === 4 && blueMatch === 1)) {
+                prizeLevel = 4;
+                prizeAmount = 200;
+            } else if ((redMatch === 4 && blueMatch === 0) || (redMatch === 3 && blueMatch === 1)) {
+                prizeLevel = 5;
+                prizeAmount = 10;
+            } else if (blueMatch === 1) {
+                prizeLevel = 6;
+                prizeAmount = 5;
+            }
+
+            // 福运奖判断：只中任意3个红球（不中蓝球）
+            let hasLuckPrize = false;
+            if (redMatch === 3 && blueMatch === 0) {
+                hasLuckPrize = true;
+                // 如果中福运奖但没有中其他奖项，福运奖作为主要奖项
+                if (prizeLevel === 0) {
+                    prizeLevel = 7; // 福运奖级别
+                    prizeAmount = 5;
+                }
+            }
+
+            return { 
+                level: prizeLevel, 
+                prize: prizeAmount,
+                hasLuckPrize: hasLuckPrize
+            };
         }
 
         document.getElementById('checkBtn').addEventListener('click', async () => {
@@ -1294,7 +1326,7 @@
 
                 const results = [];
                 userNumbers.forEach((num, idx) => {
-                    const prize = calculatePrize(num.red, num.blue, targetDraw.reds, targetDraw.blue);
+                    const prize = calculatePrize(num.red, num.blue, targetDraw.reds, targetDraw.blue, targetDraw.issue);
                     results.push({
                         index: idx + 1,
                         userRed: num.red,
@@ -1351,7 +1383,7 @@
                             }).join('')}
                             <div class="ball ball-blue ${r.userBlue === r.drawBlue ? 'matched' : ''}">${r.userBlue.toString().padStart(2, '0')}</div>
                         </div>
-                        ${r.prize.level > 0 ? `<div class="result-level">恭喜！中得${r.prize.level}等奖</div>` : ''}
+                        ${r.prize.level > 0 ? `<div class="result-level">恭喜！中得${r.prize.level === 7 ? '福运奖' : r.prize.level + '等奖'}</div>` : ''}
                     </div>
                 `;
             });
