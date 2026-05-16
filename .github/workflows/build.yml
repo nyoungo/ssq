@@ -33,10 +33,10 @@ jobs:
             pkg_target: node18-macos-arm64
             artifact_name: ssq-assistant-macos-arm64
             file_ext: ""
-          - os: macos-13
-            pkg_target: node18-macos-x64
-            artifact_name: ssq-assistant-macos-x64
-            file_ext: ""
+          # - os: macos-13
+          #   pkg_target: node18-macos-x64
+          #   artifact_name: ssq-assistant-macos-x64
+          #   file_ext: ""
 
     steps:
       - name: Checkout
