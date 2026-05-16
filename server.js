@@ -7,7 +7,7 @@ const multer = require('multer');
 const fs = require('fs');
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || (process.argv[2] ? parseInt(process.argv[2]) : 3000);
 
 // 获取静态文件目录，兼容pkg打包
 function getStaticPath() {
