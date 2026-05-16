@@ -2,578 +2,1011 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>双色球预测与验奖</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css">
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary-bg: linear-gradient(135deg, #667EEA 0%, #764BA2 100%);
+            --secondary-bg: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --card-border: #E8ECEF;
+            --text-primary: #1A1A2E;
+            --text-secondary: #4A4A68;
+            --text-muted: #8C8CA1;
+            --accent-green: #07C160;
+            --accent-gold: #FF9F1C;
+            --accent-red: #FA5151;
+            --accent-blue: #667EEA;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: var(--secondary-bg);
             min-height: 100vh;
-            padding: 20px;
+            color: var(--text-primary);
         }
 
-        .container {
-            max-width: 480px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            overflow: hidden;
-        }
-
-        .header {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
-            padding: 30px 20px;
-            text-align: center;
-        }
-
-        .header h1 {
-            font-size: 28px;
-            margin-bottom: 5px;
-        }
-
-        .header p {
-            font-size: 14px;
-            opacity: 0.9;
-        }
-
-        .tabs {
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 44px;
+            background: #FFFFFF;
             display: flex;
-            background: #f7f7f7;
-            border-bottom: 1px solid #eee;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         }
 
-        .tab {
-            flex: 1;
-            padding: 15px;
-            text-align: center;
-            cursor: pointer;
-            font-weight: 600;
-            color: #666;
-            transition: all 0.3s;
-        }
-
-        .tab.active {
-            background: white;
-            color: #667eea;
-            border-bottom: 3px solid #667eea;
-        }
-
-        .content {
-            padding: 20px;
-        }
-
-        .section {
+        .navbar.hidden {
             display: none;
         }
 
-        .section.active {
+        .navbar-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.5px;
+        }
+
+        .main-content {
+            padding-top: 44px;
+            padding-bottom: 60px;
+        }
+
+        .main-content.navbar-hidden {
+            padding-top: 0;
+        }
+
+        .bottom-tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 52px;
+            background: #FFFFFF;
+            display: flex;
+            border-top: 1px solid var(--card-border);
+            z-index: 100;
+        }
+
+        .bottom-tab-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding-top: 4px;
+            transition: all 0.2s;
+        }
+
+        .bottom-tab-icon {
+            width: 24px;
+            height: 24px;
+            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: color 0.2s;
+            font-size: 20px;
+        }
+
+        .bottom-tab-item.active .bottom-tab-icon {
+            color: var(--accent-green);
+        }
+
+        .bottom-tab-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+
+        .bottom-tab-item.active .bottom-tab-label {
+            color: var(--accent-green);
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
             display: block;
         }
 
-        .btn {
+        .sub-tab-bar {
+            position: sticky;
+            top: 44px;
+            left: 0;
+            right: 0;
+            height: 44px;
+            background: #FFFFFF;
+            display: flex;
+            z-index: 99;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .main-content.navbar-hidden .sub-tab-bar {
+            top: 0;
+        }
+
+        .sub-tab-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            position: relative;
+            transition: color 0.2s;
+        }
+
+        .sub-tab-item.active {
+            color: var(--accent-green);
+            font-weight: 500;
+        }
+
+        .sub-tab-item.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 28px;
+            height: 2px;
+            background: var(--accent-green);
+            border-radius: 1px;
+        }
+
+        .sub-page {
+            display: none;
+        }
+
+        .sub-page.active {
+            display: block;
+        }
+
+        .page-content {
+            padding: 12px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .card-header {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-body {
+            padding: 16px;
+        }
+
+        .btn-primary {
             width: 100%;
-            padding: 15px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-green) 0%, #06AD56 100%);
+            color: white;
             border: none;
             border-radius: 12px;
             font-size: 16px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(7, 193, 96, 0.25);
         }
 
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            margin-bottom: 15px;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        .btn-primary:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 6px rgba(7, 193, 96, 0.2);
         }
 
         .btn-primary:disabled {
-            opacity: 0.5;
+            background: rgba(7, 193, 96, 0.5);
+            box-shadow: none;
             cursor: not-allowed;
         }
 
-        .btn-upload {
-            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-            color: white;
+        .btn-small {
+            height: 34px;
+            font-size: 13px;
+            padding: 0 16px;
+            border-radius: 8px;
+            background: #F5F7FA;
+            color: var(--text-secondary);
+            border: 1px solid var(--card-border);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
         }
 
-        .prediction-list {
-            margin-top: 20px;
+        .btn-small:active {
+            background: #E8ECEF;
+        }
+
+        .btn-danger {
+            background: #FFF4F4;
+            border-color: #FFE3E3;
+            color: var(--accent-red);
+        }
+
+        .btn-danger:active {
+            background: #FFE3E3;
         }
 
         .prediction-item {
-            background: #f7f7f7;
+            background: var(--card-bg);
             border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 15px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
         }
 
-        .prediction-title {
-            font-size: 14px;
-            color: #666;
-            margin-bottom: 10px;
-            font-weight: 600;
-        }
-
-        .balls {
+        .prediction-header {
             display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .prediction-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .prediction-date {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .balls-row {
+            display: flex;
+            align-items: center;
             gap: 8px;
-            flex-wrap: wrap;
         }
 
         .ball {
-            width: 36px;
-            height: 36px;
+            width: 34px;
+            height: 34px;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
             font-size: 14px;
+            font-weight: 600;
             color: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
         }
 
-        .ball.red {
-            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+        .ball-red {
+            background: linear-gradient(135deg, #E64340 0%, #C0392B 100%);
         }
 
-        .ball.blue {
-            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        .ball-blue {
+            background: linear-gradient(135deg, var(--accent-green) 0%, #06AD56 100%);
+        }
+
+        .ball.matched {
+            position: relative;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 81, 81, 0.3); }
+            50% { box-shadow: 0 0 0 8px rgba(250, 81, 81, 0); }
+        }
+
+        .ball.matched::after {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            border: 2px solid var(--accent-red);
+            border-radius: 50%;
         }
 
         .upload-area {
-            border: 2px dashed #ddd;
-            border-radius: 10px;
-            padding: 15px 20px;
-            text-align: center;
-            margin-bottom: 15px;
-            cursor: pointer;
-            transition: all 0.3s;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            justify-content: center;
-            gap: 8px;
+            padding: 28px;
+            border: 2px dashed var(--card-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #FAFBFC;
         }
 
-        .upload-area:hover {
-            border-color: #667eea;
-            background: #f7f9ff;
-        }
-
-        .upload-area.dragover {
-            border-color: #667eea;
-            background: #f7f9ff;
+        .upload-area:hover,
+        .upload-area:active {
+            border-color: var(--accent-blue);
+            background: #F0F4FF;
         }
 
         .upload-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--accent-blue) 0%, #764BA2 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 14px rgba(102, 126, 234, 0.3);
             font-size: 24px;
         }
 
         .upload-text {
-            color: #666;
             font-size: 14px;
+            color: var(--text-secondary);
         }
 
-        #fileInput {
-            display: none;
+        .input-group {
+            margin-bottom: 16px;
         }
 
-        .ocr-result {
-            background: #f7f7f7;
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 15px;
-        }
-
-        .ocr-result-title {
-            font-weight: 600;
-            font-size: 13px;
-            color: #666;
-            margin-bottom: 10px;
-        }
-
-        .ocr-item {
-            background: white;
-            border-radius: 8px;
-            padding: 12px;
-            margin-bottom: 10px;
-            border: 1px solid #eee;
-        }
-
-        .ocr-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .ocr-item-title {
-            font-weight: 600;
-            color: #333;
+        .input-label {
+            font-size: 14px;
+            color: var(--text-secondary);
             margin-bottom: 8px;
-            font-size: 13px;
+            display: block;
         }
 
-        .result-area {
-            margin-top: 20px;
+        .input-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .input-ball {
+            width: 48px;
+            height: 48px;
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            background: #FAFBFC;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .input-ball:focus {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 0 3px rgba(7, 193, 96, 0.1);
+            background: #FFFFFF;
+        }
+
+        .input-ball::placeholder {
+            color: var(--text-muted);
+        }
+
+        .input-text {
+            width: 100%;
+            height: 48px;
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 0 14px;
+            font-size: 16px;
+            color: var(--text-primary);
+            background: #FAFBFC;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .input-text:focus {
+            border-color: var(--accent-green);
+            box-shadow: 0 0 0 3px rgba(7, 193, 96, 0.1);
+            background: #FFFFFF;
+        }
+
+        .input-text::placeholder {
+            color: var(--text-muted);
         }
 
         .result-item {
-            background: #f7f7f7;
+            background: var(--card-bg);
             border-radius: 12px;
-            padding: 15px;
-            margin-bottom: 15px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
         }
 
         .result-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--card-border);
         }
 
         .result-title {
+            font-size: 15px;
             font-weight: 600;
-            font-size: 14px;
+            color: var(--text-primary);
         }
 
         .result-prize {
-            color: #f5576c;
-            font-weight: bold;
-            font-size: 16px;
+            font-size: 18px;
+            font-weight: 700;
         }
 
-        .matched-balls {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 10px;
+        .result-prize.win {
+            color: var(--accent-gold);
         }
 
-        .ball.matched {
-            outline: 3px solid #ff0000;
-            outline-offset: 2px;
+        .result-prize.lose {
+            color: var(--text-muted);
         }
 
-        .mode-tabs {
-            display: flex;
-            background: #f0f0f0;
-            border-radius: 20px;
-            padding: 3px;
-            margin: 10px 0;
-        }
-
-        .mode-tab {
-            flex: 1;
-            padding: 8px 12px;
-            text-align: center;
-            cursor: pointer;
-            font-weight: 500;
+        .result-level {
             font-size: 13px;
-            color: #666;
-            border-radius: 18px;
-            transition: all 0.3s;
+            color: var(--accent-green);
+            margin-top: 8px;
         }
 
-        .mode-tab.active {
-            background: white;
-            color: #667eea;
-            font-weight: 600;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        .total-card {
+            background: var(--primary-bg);
+            padding: 20px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 12px;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.25);
+            border: 1px solid rgba(255,255,255,0.2);
         }
 
-        .mode-tab:hover:not(.active) {
-            color: #667eea;
+        .total-info {
+            display: flex;
+            flex-direction: column;
         }
 
-        .loading {
-            text-align: center;
-            padding: 30px;
-            color: #666;
+        .total-label {
+            font-size: 13px;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 3px;
         }
 
-        .spinner {
-            width: 40px;
-            height: 40px;
-            border: 4px solid #f3f3f3;
-            border-top: 4px solid #667eea;
+        .total-sub {
+            font-size: 11px;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .total-amount {
+            display: flex;
+            align-items: baseline;
+            gap: 3px;
+        }
+
+        .total-yen {
+            font-size: 16px;
+            color: #FFD700;
+        }
+
+        .total-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #FFD700;
+        }
+
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 48px;
+        }
+
+        .loading-spinner {
+            width: 36px;
+            height: 36px;
+            border: 3px solid var(--card-border);
+            border-top-color: var(--accent-green);
             border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin: 0 auto 15px;
+            animation: spin 0.8s linear infinite;
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            to { transform: rotate(360deg); }
         }
 
-        .error {
-            background: #fff0f0;
-            color: #f5576c;
-            padding: 15px;
+        .loading-text {
+            margin-top: 14px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .error-box {
+            background: #FFF4F4;
+            border: 1px solid #FFE3E3;
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            margin: 12px;
+        }
+
+        .error-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .error-text {
+            font-size: 14px;
+            color: var(--accent-red);
+        }
+
+        .error-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 5px;
+        }
+
+        .issue-hint {
+            font-size: 12px;
+            color: var(--accent-red);
+            margin-bottom: 12px;
+        }
+
+        .history-item {
+            background: var(--card-bg);
             border-radius: 12px;
-            margin-bottom: 15px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--card-border);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .history-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .history-date {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 70px 24px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 14px;
+            opacity: 0.4;
+        }
+
+        .empty-text {
+            font-size: 14px;
+            color: var(--text-secondary);
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🎱 双色球助手</h1>
-            <p>智能预测 · 便捷验奖</p>
-        </div>
+    <div class="navbar" id="navbar">
+        <div class="navbar-title">双色球预测与验奖</div>
+    </div>
 
-        <div class="tabs">
-            <div class="main-tab tab active" data-tab="predict">预测号码</div>
-            <div class="main-tab tab" data-tab="check">验奖</div>
-        </div>
-
-        <div class="content">
-            <div id="predict-section" class="section active">
-                <button class="btn btn-primary" id="predictBtn">生成预测号码</button>
-                <div id="predict-result" class="prediction-list"></div>
+    <div class="main-content" id="mainContent">
+        <div id="predict-page" class="page active">
+            <div class="sub-tab-bar">
+                <div class="sub-tab-item active" data-sub="ai">智能预测</div>
+                <div class="sub-tab-item" data-sub="history">历史记录</div>
             </div>
+            
+            <div id="predict-ai-page" class="sub-page active">
+                <div class="page-content">
+                    <button class="btn-primary" id="predictBtn">
+                        <i class="ri-magic-line"></i>
+                        生成预测号码
+                    </button>
+                    <div id="predict-result" style="margin-top: 12px;"></div>
+                </div>
+            </div>
+            
+            <div id="predict-history-page" class="sub-page">
+                <div class="page-content">
+                    <div id="history-list"></div>
+                </div>
+            </div>
+        </div>
 
-            <div id="check-section" class="section">
-                <div class="mode-tabs">
-                    <div class="check-tab mode-tab active" data-check-mode="upload">图片识别</div>
-                    <div class="check-tab mode-tab" data-check-mode="manual">手动输入</div>
-                </div>
-                
-                <div id="upload-mode" class="check-mode-section">
+        <div id="check-page" class="page">
+            <div class="sub-tab-bar">
+                <div class="sub-tab-item active" data-sub="camera">拍照验奖</div>
+                <div class="sub-tab-item" data-sub="manual">手动验奖</div>
+            </div>
+            
+            <div id="check-camera-page" class="sub-page active">
+                <div class="page-content">
                     <div class="upload-area" id="uploadArea">
-                        <div class="upload-icon">📷</div>
-                        <div class="upload-text">上传彩票图片</div>
+                        <div class="upload-icon">
+                            <i class="ri-camera-line"></i>
+                        </div>
+                        <div class="upload-text">上传彩票图片验奖</div>
                     </div>
-                    <input type="file" id="fileInput" accept="image/*">
+                    <input type="file" id="fileInput" accept="image/*" style="display:none;">
+                    <div id="check-result"></div>
                 </div>
-                
-                <div id="manual-mode" class="check-mode-section" style="display: none;">
-                    <div style="margin-bottom: 15px;">
-                        <label style="font-weight: 600; margin-bottom: 8px; display: block;">期号（可选，空则使用最新一期）：</label>
-                        <input type="text" id="issue-input" placeholder="例如: 2025001" style="width: 100%; padding: 8px; border: 2px solid #eee; border-radius: 8px; font-size: 14px;">
-                    </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="font-weight: 600; margin-bottom: 8px; display: block;">红球（6个，1-33）：</label>
-                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                            <input type="number" class="red-input" min="1" max="33" placeholder="01" style="width: 50px; padding: 8px; text-align: center; border: 2px solid #eee; border-radius: 8px;">
-                            <input type="number" class="red-input" min="1" max="33" placeholder="02" style="width: 50px; padding: 8px; text-align: center; border: 2px solid #eee; border-radius: 8px;">
-                            <input type="number" class="red-input" min="1" max="33" placeholder="03" style="width: 50px; padding: 8px; text-align: center; border: 2px solid #eee; border-radius: 8px;">
-                            <input type="number" class="red-input" min="1" max="33" placeholder="04" style="width: 50px; padding: 8px; text-align: center; border: 2px solid #eee; border-radius: 8px;">
-                            <input type="number" class="red-input" min="1" max="33" placeholder="05" style="width: 50px; padding: 8px; text-align: center; border: 2px solid #eee; border-radius: 8px;">
-                            <input type="number" class="red-input" min="1" max="33" placeholder="06" style="width: 50px; padding: 8px; text-align: center; border: 2px solid #eee; border-radius: 8px;">
+            </div>
+            
+            <div id="check-manual-page" class="sub-page">
+                <div class="page-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <span class="card-title">输入号码</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="input-group">
+                                <label class="input-label">期号（可选，留空使用最新一期）</label>
+                                <input type="text" id="issue-input" class="input-text" placeholder="例如: 2025001">
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label">红球（6个，1-33）</label>
+                                <div class="input-row">
+                                    <input type="number" class="input-ball red-input" min="1" max="33" placeholder="--">
+                                    <input type="number" class="input-ball red-input" min="1" max="33" placeholder="--">
+                                    <input type="number" class="input-ball red-input" min="1" max="33" placeholder="--">
+                                    <input type="number" class="input-ball red-input" min="1" max="33" placeholder="--">
+                                    <input type="number" class="input-ball red-input" min="1" max="33" placeholder="--">
+                                    <input type="number" class="input-ball red-input" min="1" max="33" placeholder="--">
+                                </div>
+                            </div>
+                            <div class="input-group">
+                                <label class="input-label">蓝球（1个，1-16）</label>
+                                <input type="number" id="blue-input" class="input-ball" min="1" max="16" placeholder="--" style="width: 68px;">
+                            </div>
+                            <button class="btn-primary" id="checkBtn">
+                                <i class="ri-check-line"></i>
+                                开始验奖
+                            </button>
                         </div>
                     </div>
-                    <div style="margin-bottom: 15px;">
-                        <label style="font-weight: 600; margin-bottom: 8px; display: block;">蓝球（1个，1-16）：</label>
-                        <input type="number" id="blue-input" min="1" max="16" placeholder="01" style="width: 70px; padding: 8px; text-align: center; border: 2px solid #eee; border-radius: 8px;">
-                    </div>
+                    <div id="manual-result"></div>
                 </div>
-                
-                <button class="btn btn-upload" id="checkBtn" style="display: none;">开始验奖</button>
-                <div id="check-result" class="result-area"></div>
             </div>
         </div>
     </div>
 
+    <div class="bottom-tab-bar">
+        <div class="bottom-tab-item active" data-tab="predict">
+            <div class="bottom-tab-icon">
+                <i class="ri-bar-chart-line"></i>
+            </div>
+            <div class="bottom-tab-label">预测</div>
+        </div>
+        <div class="bottom-tab-item" data-tab="check">
+            <div class="bottom-tab-icon">
+                <i class="ri-gift-line"></i>
+            </div>
+            <div class="bottom-tab-label">验奖</div>
+        </div>
+    </div>
+
     <script>
+        // 检测微信环境
+        function isWeChat() {
+            const ua = navigator.userAgent.toLowerCase();
+            return ua.indexOf('micromessenger') !== -1;
+        }
+
+        // 初始化
+        if (isWeChat()) {
+            document.getElementById('navbar').classList.add('hidden');
+            document.getElementById('mainContent').classList.add('navbar-hidden');
+        }
+
         const DATA_URL = '/api/ssq-data';
         const OCR_URL = '/api/ocr';
 
         let drawsData = [];
-        let currentImage = null;
-        let currentFile = null;
+        let predictionHistory = JSON.parse(localStorage.getItem('predictionHistory') || '[]');
 
-        // 主 Tab 切换
-        document.querySelectorAll('.main-tab').forEach(tab => {
+        const today = new Date().toDateString();
+        predictionHistory = predictionHistory.filter(entry => new Date(entry.timestamp).toDateString() === today);
+
+        document.querySelectorAll('.bottom-tab-item').forEach(tab => {
             tab.addEventListener('click', () => {
-                document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
-                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.querySelectorAll('.bottom-tab-item').forEach(t => t.classList.remove('active'));
                 tab.classList.add('active');
-                document.getElementById(`${tab.dataset.tab}-section`).classList.add('active');
+                
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.getElementById(`${tab.dataset.tab}-page`).classList.add('active');
+                
+                if (tab.dataset.tab === 'predict') {
+                    document.querySelectorAll('#predict-page .sub-tab-item').forEach(t => t.classList.remove('active'));
+                    document.querySelector('#predict-page .sub-tab-item[data-sub="ai"]').classList.add('active');
+                    document.querySelectorAll('#predict-page .sub-page').forEach(p => p.classList.remove('active'));
+                    document.getElementById('predict-ai-page').classList.add('active');
+                } else {
+                    document.querySelectorAll('#check-page .sub-tab-item').forEach(t => t.classList.remove('active'));
+                    document.querySelector('#check-page .sub-tab-item[data-sub="camera"]').classList.add('active');
+                    document.querySelectorAll('#check-page .sub-page').forEach(p => p.classList.remove('active'));
+                    document.getElementById('check-camera-page').classList.add('active');
+                }
             });
         });
 
-        // 加载历史数据
-    async function loadData() {
-        try {
-            const response = await fetch(DATA_URL);
-            if (!response.ok) {
-                throw new Error(`HTTP错误: ${response.status}`);
-            }
-            const data = await response.json();
-            console.log('双色球历史数据:', data);
-            if (!data || !data.draws) {
-                throw new Error('数据格式错误');
-            }
-            // 数据本身就是按时间顺序排列，最新一期在最后
-            drawsData = data.draws;
-            return drawsData;
-        } catch (error) {
-            console.error('加载数据失败:', error);
-            throw error; // 重新抛出错误
-        }
-    }
-
-    // 预测算法
-    function generatePrediction() {
-        const predictions = [];
-        
-        // 简单的统计规律：频率分析
-        const redFreq = new Array(34).fill(0);
-        const blueFreq = new Array(17).fill(0);
-
-        // 统计最近100期的频率（数据按时间顺序，最新一期在最后）
-        const recentDraws = drawsData.slice(-100);
-        recentDraws.forEach(draw => {
-            draw.reds.forEach(num => redFreq[num]++);
-            blueFreq[draw.blue]++;
+        document.querySelectorAll('#predict-page .sub-tab-item').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('#predict-page .sub-tab-item').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                document.querySelectorAll('#predict-page .sub-page').forEach(p => p.classList.remove('active'));
+                document.getElementById(`predict-${tab.dataset.sub}-page`).classList.add('active');
+                
+                if (tab.dataset.sub === 'history') {
+                    renderHistory();
+                }
+            });
         });
 
-        for (let i = 0; i < 5; i++) {
-            const red = new Set();
-            while (red.size < 6) {
-                let num;
-                // 70%概率选择高频号码，30%随机
-                if (Math.random() < 0.7) {
+        document.querySelectorAll('#check-page .sub-tab-item').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('#check-page .sub-tab-item').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                document.querySelectorAll('#check-page .sub-page').forEach(p => p.classList.remove('active'));
+                document.getElementById(`check-${tab.dataset.sub}-page`).classList.add('active');
+            });
+        });
+
+        async function loadData() {
+            try {
+                const response = await fetch(DATA_URL);
+                if (!response.ok) throw new Error(`HTTP错误: ${response.status}`);
+                const data = await response.json();
+                console.log('双色球历史数据:', data);
+                if (!data || !data.draws) throw new Error('数据格式错误');
+                drawsData = data.draws;
+                return drawsData;
+            } catch (error) {
+                console.error('加载数据失败:', error);
+                throw error;
+            }
+        }
+
+        function generatePrediction() {
+            const predictions = [];
+            const redFreq = new Array(34).fill(0);
+            const blueFreq = new Array(17).fill(0);
+
+            const recentDraws = drawsData.slice(-100);
+            recentDraws.forEach(draw => {
+                draw.reds.forEach(num => redFreq[num]++);
+                blueFreq[draw.blue]++;
+            });
+
+            for (let i = 0; i < 5; i++) {
+                const red = new Set();
+                while (red.size < 6) {
+                    let num;
+                    if (Math.random() < 0.7) {
+                        const candidates = [];
+                        redFreq.forEach((freq, idx) => {
+                            if (idx > 0 && !red.has(idx)) {
+                                for (let j = 0; j < freq; j++) candidates.push(idx);
+                            }
+                        });
+                        num = candidates[Math.floor(Math.random() * candidates.length)];
+                    } else {
+                        num = Math.floor(Math.random() * 33) + 1;
+                    }
+                    red.add(num);
+                }
+
+                let blue;
+                if (Math.random() < 0.6) {
                     const candidates = [];
-                    redFreq.forEach((freq, idx) => {
-                        if (idx > 0 && !red.has(idx)) {
+                    blueFreq.forEach((freq, idx) => {
+                        if (idx > 0) {
                             for (let j = 0; j < freq; j++) candidates.push(idx);
                         }
                     });
-                    num = candidates[Math.floor(Math.random() * candidates.length)];
+                    blue = candidates[Math.floor(Math.random() * candidates.length)];
                 } else {
-                    num = Math.floor(Math.random() * 33) + 1;
+                    blue = Math.floor(Math.random() * 16) + 1;
                 }
-                red.add(num);
-            }
 
-            let blue;
-            if (Math.random() < 0.6) {
-                const candidates = [];
-                blueFreq.forEach((freq, idx) => {
-                    if (idx > 0) {
-                        for (let j = 0; j < freq; j++) candidates.push(idx);
-                    }
+                predictions.push({
+                    red: Array.from(red).sort((a, b) => a - b),
+                    blue: blue
                 });
-                blue = candidates[Math.floor(Math.random() * candidates.length)];
-            } else {
-                blue = Math.floor(Math.random() * 16) + 1;
             }
 
-            predictions.push({
-                red: Array.from(red).sort((a, b) => a - b),
-                blue: blue
-            });
+            return predictions;
         }
 
-        return predictions;
-    }
-
-        // 渲染预测结果
         function renderPredictions(predictions) {
             const container = document.getElementById('predict-result');
-            container.innerHTML = predictions.map((pred, idx) => `
-                <div class="prediction-item">
-                    <div class="prediction-title">第 ${idx + 1} 注</div>
-                    <div class="balls">
-                        ${pred.red.map(num => `<div class="ball red">${num.toString().padStart(2, '0')}</div>`).join('')}
-                        <div class="ball blue">${pred.blue.toString().padStart(2, '0')}</div>
+            const now = new Date();
+            const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            const historyEntry = {
+                time: timeStr,
+                timestamp: Date.now(),
+                predictions: predictions
+            };
+            
+            predictionHistory.unshift(historyEntry);
+            if (predictionHistory.length > 10) predictionHistory.pop();
+            localStorage.setItem('predictionHistory', JSON.stringify(predictionHistory));
+            
+            let html = '';
+            predictions.forEach((pred, idx) => {
+                html += `
+                    <div class="prediction-item">
+                        <div class="prediction-header">
+                            <span class="prediction-label">第 ${idx + 1} 注</span>
+                        </div>
+                        <div class="balls-row">
+                            ${pred.red.map(num => `<div class="ball ball-red">${num.toString().padStart(2, '0')}</div>`).join('')}
+                            <div class="ball ball-blue">${pred.blue.toString().padStart(2, '0')}</div>
+                        </div>
                     </div>
-                </div>
-            `).join('');
+                `;
+            });
+            container.innerHTML = html;
         }
 
-        // 预测按钮
+        function clearHistory() {
+            predictionHistory = [];
+            localStorage.removeItem('predictionHistory');
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('history-list');
+            
+            const today = new Date().toDateString();
+            const todayEntries = predictionHistory.filter(entry => new Date(entry.timestamp).toDateString() === today);
+            
+            if (todayEntries.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="ri-history-line"></i></div>
+                        <div class="empty-text">今日暂无预测记录</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <div style="margin-bottom: 12px;">
+                    <button class="btn-small btn-danger" onclick="clearHistory()">
+                        <i class="ri-delete-bin-line"></i>
+                        清空记录
+                    </button>
+                </div>
+            `;
+            
+            todayEntries.forEach((entry, idx) => {
+                html += `<div class="history-item"><div class="history-header"><span class="history-label">第 ${idx + 1} 次预测</span><span class="history-date">${entry.time}</span></div>`;
+                entry.predictions.forEach((pred, pIdx) => {
+                    html += `
+                        <div style="margin-bottom: 10px;">
+                            <span style="font-size: 12px; color: var(--text-muted);">第 ${pIdx + 1} 注</span>
+                            <div class="balls-row" style="margin-top: 6px;">
+                                ${pred.red.map(num => `<div class="ball ball-red">${num.toString().padStart(2, '0')}</div>`).join('')}
+                                <div class="ball ball-blue">${pred.blue.toString().padStart(2, '0')}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            });
+            container.innerHTML = html;
+        }
+
         document.getElementById('predictBtn').addEventListener('click', async () => {
             const btn = document.getElementById('predictBtn');
             const resultDiv = document.getElementById('predict-result');
             
             btn.disabled = true;
-            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div>正在分析历史数据...</div>';
+            resultDiv.innerHTML = `
+                <div class="prediction-item">
+                    <div class="loading-container">
+                        <div class="loading-spinner"></div>
+                        <div class="loading-text">正在分析历史数据...</div>
+                    </div>
+                </div>
+            `;
 
             try {
-                if (drawsData.length === 0) {
-                    await loadData();
-                }
-
+                if (drawsData.length === 0) await loadData();
                 const predictions = generatePrediction();
                 renderPredictions(predictions);
             } catch (error) {
-                resultDiv.innerHTML = `<div class="error">加载数据失败: ${error.message}</div>`;
+                resultDiv.innerHTML = `
+                    <div class="error-box">
+                        <div class="error-text">加载失败: ${error.message}</div>
+                    </div>
+                `;
             }
 
             btn.disabled = false;
         });
 
-        // 文件上传
         const uploadArea = document.getElementById('uploadArea');
         const fileInput = document.getElementById('fileInput');
-        const checkBtn = document.getElementById('checkBtn');
 
         uploadArea.addEventListener('click', () => fileInput.click());
 
         uploadArea.addEventListener('dragover', (e) => {
             e.preventDefault();
-            uploadArea.classList.add('dragover');
+            uploadArea.style.borderColor = 'var(--accent-blue)';
+            uploadArea.style.background = '#F0F4FF';
         });
 
         uploadArea.addEventListener('dragleave', () => {
-            uploadArea.classList.remove('dragover');
+            uploadArea.style.borderColor = 'var(--card-border)';
+            uploadArea.style.background = '#FAFBFC';
         });
 
         uploadArea.addEventListener('drop', (e) => {
             e.preventDefault();
-            uploadArea.classList.remove('dragover');
+            uploadArea.style.borderColor = 'var(--card-border)';
+            uploadArea.style.background = '#FAFBFC';
             const file = e.dataTransfer.files[0];
-            if (file && file.type.startsWith('image/')) {
-                handleFile(file);
-            }
+            if (file && file.type.startsWith('image/')) handleFile(file);
         });
 
         fileInput.addEventListener('change', (e) => {
-            if (e.target.files[0]) {
-                handleFile(e.target.files[0]);
-            }
+            if (e.target.files[0]) handleFile(e.target.files[0]);
         });
 
-        let checkMode = 'upload';
-
-        // 验奖模式切换
-        document.querySelectorAll('.check-tab').forEach(tab => {
-            tab.addEventListener('click', () => {
-                document.querySelectorAll('.check-tab').forEach(t => t.classList.remove('active'));
-                tab.classList.add('active');
-                checkMode = tab.dataset.checkMode;
-                
-                if (checkMode === 'upload') {
-                    document.getElementById('upload-mode').style.display = 'block';
-                    document.getElementById('manual-mode').style.display = 'none';
-                    checkBtn.style.display = 'none';
-                } else {
-                    document.getElementById('upload-mode').style.display = 'none';
-                    document.getElementById('manual-mode').style.display = 'block';
-                    checkBtn.style.display = 'block';
-                    checkBtn.disabled = false;
-                }
-            });
-        });
-
-        // 手动输入监听
         document.querySelectorAll('.red-input, #blue-input').forEach(input => {
             input.addEventListener('input', () => {
-                // 自动跳到下一个输入框
                 if (input.value.length === 2) {
                     const inputs = Array.from(document.querySelectorAll('.red-input'));
                     const index = inputs.indexOf(input);
@@ -587,32 +1020,27 @@
         });
 
         async function handleFile(file) {
-            currentFile = file;
             const resultDiv = document.getElementById('check-result');
             
-            // 显示加载状态
             resultDiv.innerHTML = `
-                <div style="text-align: center; padding: 30px;">
-                    <div class="spinner" style="margin: 0 auto 10px;"></div>
-                    <div style="color: #666; font-size: 14px;">正在识别并验奖...</div>
+                <div class="result-item">
+                    <div class="loading-container">
+                        <div class="loading-spinner"></div>
+                        <div class="loading-text">正在识别并验奖...</div>
+                    </div>
                 </div>
             `;
             
             try {
-                // 加载数据
-                if (drawsData.length === 0) {
-                    await loadData();
-                }
+                if (drawsData.length === 0) await loadData();
                 
-                // 调用OCR识别
                 const ocrResult = await doOCR(file);
                 const parseResult = parseLotteryNumbers(ocrResult);
                 
                 if (parseResult.numbers.length === 0) {
                     resultDiv.innerHTML = `
-                        <div class="error" style="text-align: center;">
-                            <div>❌ 未能识别到彩票号码</div>
-                            <div style="font-size: 12px; margin-top: 5px;">请尝试更清晰的图片</div>
+                        <div class="error-box">
+                            <div class="error-text">未能识别到彩票号码，请尝试更清晰的图片</div>
                         </div>
                     `;
                     return;
@@ -621,22 +1049,19 @@
                 const userNumbers = parseResult.numbers;
                 let targetIssue = parseResult.issue;
                 
-                // 根据期号查找对应的开奖号码
                 let targetDraw = null;
                 if (targetIssue) {
                     targetDraw = drawsData.find(draw => draw.issue === targetIssue);
                     console.log('查找期号:', targetIssue, '找到:', targetDraw);
                 }
                 
-                // 如果未指定期号或未找到对应期号，使用最新一期
                 if (!targetDraw) {
                     targetDraw = drawsData[drawsData.length - 1];
                     if (targetIssue) {
-                        console.log(`未找到期号 ${targetIssue} 的数据，使用最新一期 ${targetDraw.issue}`);
+                        console.log(`未找到期号 ${targetIssue}，使用最新一期 ${targetDraw.issue}`);
                     }
                 }
                 
-                // 验奖
                 const results = [];
                 userNumbers.forEach((num, idx) => {
                     const prize = calculatePrize(num.red, num.blue, targetDraw.reds, targetDraw.blue);
@@ -650,238 +1075,199 @@
                     });
                 });
                 
-                // 显示验奖结果
-                renderCheckResults(results, targetDraw, targetIssue);
+                renderCheckResults(results, targetDraw, targetIssue, 'check-result');
                 
             } catch (error) {
                 console.error('验奖失败:', error);
                 resultDiv.innerHTML = `
-                    <div class="error" style="text-align: center;">
-                        <div>❌ 验奖失败</div>
-                        <div style="font-size: 12px; margin-top: 5px;">${error.message}</div>
+                    <div class="error-box">
+                        <div class="error-text">验奖失败: ${error.message}</div>
                     </div>
                 `;
             }
         }
 
-        // OCR识别
-    async function doOCR(file) {
-        const formData = new FormData();
-        formData.append('file', file, 'lottery.jpg');
-        formData.append('need_location', 'false');
+        async function doOCR(file) {
+            const formData = new FormData();
+            formData.append('file', file, 'lottery.jpg');
+            formData.append('need_location', 'false');
 
-        const response = await fetch(OCR_URL, {
-            method: 'POST',
-            body: formData
-        });
+            const response = await fetch(OCR_URL, {
+                method: 'POST',
+                body: formData
+            });
 
-        if (!response.ok) {
-            throw new Error(`OCR接口请求失败: ${response.status}`);
+            if (!response.ok) throw new Error(`OCR接口请求失败: ${response.status}`);
+
+            const result = await response.json();
+            console.log('OCR识别结果:', result);
+            
+            if (result.error) throw new Error(result.error);
+
+            return result;
         }
 
-        const result = await response.json();
-        console.log('OCR识别结果:', result);
-        
-        if (result.error) {
-            throw new Error(result.error);
-        }
-
-        return result;
-    }
-
-    // 智能分割数字字符串，找出1-33范围内的数字组合
-    function splitNumbers(s) {
-        const results = [];
-        const n = s.length;
-        
-        function dfs(start, current) {
-            if (start === n) {
-                if (current.length > 0) {
-                    results.push([...current]);
+        function splitNumbers(s) {
+            const results = [];
+            const n = s.length;
+            
+            function dfs(start, current) {
+                if (start === n) {
+                    if (current.length > 0) results.push([...current]);
+                    return;
                 }
-                return;
+                
+                if (start < n) {
+                    const num = parseInt(s[start]);
+                    if (num >= 1 && num <= 33) {
+                        current.push(num);
+                        dfs(start + 1, current);
+                        current.pop();
+                    }
+                }
+                
+                if (start + 1 < n) {
+                    const num = parseInt(s[start] + s[start + 1]);
+                    if (num >= 1 && num <= 33) {
+                        current.push(num);
+                        dfs(start + 2, current);
+                        current.pop();
+                    }
+                }
             }
             
-            // 尝试取1位
-            if (start < n) {
-                const num = parseInt(s[start]);
-                if (num >= 1 && num <= 33) {
-                    current.push(num);
-                    dfs(start + 1, current);
-                    current.pop();
-                }
-            }
-            
-            // 尝试取2位
-            if (start + 1 < n) {
-                const num = parseInt(s[start] + s[start + 1]);
-                if (num >= 1 && num <= 33) {
-                    current.push(num);
-                    dfs(start + 2, current);
-                    current.pop();
-                }
-            }
+            dfs(0, []);
+            return results;
         }
         
-        dfs(0, []);
-        return results;
-    }
-    
-    // 解析识别结果
-    function parseLotteryNumbers(ocrResult) {
-        const result = {
-            issue: null,
-            numbers: []
-        };
-        
-        // 首先提取开奖期号
-        if (ocrResult.words_result) {
-            ocrResult.words_result.forEach(item => {
-                const line = item.words;
-                // 匹配开奖期：XXXXXX
-                const issueMatch = line.match(/开奖期[：:]\s*(\d{6,7})/);
+        function parseLotteryNumbers(ocrResult) {
+            const result = { issue: null, numbers: [] };
+            
+            if (ocrResult.words_result) {
+                ocrResult.words_result.forEach(item => {
+                    const line = item.words;
+                    const issueMatch = line.match(/开奖期[：:]\s*(\d{6,7})/);
+                    if (issueMatch) {
+                        result.issue = issueMatch[1];
+                        console.log('识别到开奖期:', result.issue);
+                    }
+                });
+            }
+            
+            if (!result.issue && ocrResult.plain_text) {
+                const issueMatch = ocrResult.plain_text.match(/开奖期[：:]\s*(\d{6,7})/);
                 if (issueMatch) {
                     result.issue = issueMatch[1];
-                    console.log('识别到开奖期:', result.issue);
+                    console.log('从 plain_text 识别到开奖期:', result.issue);
                 }
-            });
-        }
-        
-        // 如果没找到，尝试从 plain_text 中提取
-        if (!result.issue && ocrResult.plain_text) {
-            const issueMatch = ocrResult.plain_text.match(/开奖期[：:]\s*(\d{6,7})/);
-            if (issueMatch) {
-                result.issue = issueMatch[1];
-                console.log('从 plain_text 识别到开奖期:', result.issue);
             }
-        }
-        
-        // 提取彩票号码
-        if (ocrResult.words_result) {
-            ocrResult.words_result.forEach(item => {
-                const line = item.words;
-                console.log('处理行:', line);
-                
-                // 检查是否以 A, B, C, D, E 开头
-                const letterMatch = line.match(/^([A-E])[.\uff0e]/);
-                if (letterMatch) {
-                    const letter = letterMatch[1];
-                    // 提取字母后面的部分
-                    let content = line.substring(letterMatch[0].length);
+            
+            if (ocrResult.words_result) {
+                ocrResult.words_result.forEach(item => {
+                    const line = item.words;
+                    console.log('处理行:', line);
                     
-                    // 查找分隔符 -
-                    const dashIndex = content.indexOf('-');
-                    if (dashIndex !== -1) {
-                        const redPart = content.substring(0, dashIndex).trim();
-                        const bluePart = content.substring(dashIndex + 1).trim();
+                    const letterMatch = line.match(/^([A-E])[.\uff0e]/);
+                    if (letterMatch) {
+                        const letter = letterMatch[1];
+                        let content = line.substring(letterMatch[0].length);
                         
-                        // 提取蓝球（取第一个数字）
-                        const blueMatch = bluePart.match(/(\d{1,2})/);
-                        if (blueMatch) {
-                            const blue = parseInt(blueMatch[1]);
-                            if (blue >= 1 && blue <= 16) {
-                                // 处理红球部分
-                                // 移除所有非数字字符
-                                const redDigits = redPart.replace(/[^\d]/g, '');
-                                
-                                if (redDigits.length >= 6) {
-                                    // 使用智能分割算法
-                                    const possibleSplits = splitNumbers(redDigits);
-                                    // 找到长度为6的组合
-                                    const validSplit = possibleSplits.find(s => s.length === 6);
+                        const dashIndex = content.indexOf('-');
+                        if (dashIndex !== -1) {
+                            const redPart = content.substring(0, dashIndex).trim();
+                            const bluePart = content.substring(dashIndex + 1).trim();
+                            
+                            const blueMatch = bluePart.match(/(\d{1,2})/);
+                            if (blueMatch) {
+                                const blue = parseInt(blueMatch[1]);
+                                if (blue >= 1 && blue <= 16) {
+                                    const redDigits = redPart.replace(/[^\d]/g, '');
                                     
-                                    if (validSplit) {
-                                        const red = validSplit.sort((a, b) => a - b);
-                                        result.numbers.push({ red, blue });
-                                        console.log(`第${letter}注: 红球=${red}, 蓝球=${blue}`);
-                                    } else {
-                                        // 备用：简单按两位分割
-                                        const red = [];
-                                        for (let i = 0; i < redDigits.length && red.length < 6; i += 2) {
-                                            let num;
-                                            if (i + 1 < redDigits.length) {
-                                                num = parseInt(redDigits.substring(i, i + 2));
-                                            } else {
-                                                num = parseInt(redDigits.substring(i));
+                                    if (redDigits.length >= 6) {
+                                        const possibleSplits = splitNumbers(redDigits);
+                                        const validSplit = possibleSplits.find(s => s.length === 6);
+                                        
+                                        if (validSplit) {
+                                            const red = validSplit.sort((a, b) => a - b);
+                                            result.numbers.push({ red, blue });
+                                            console.log(`第${letter}注: 红球=${red}, 蓝球=${blue}`);
+                                        } else {
+                                            const red = [];
+                                            for (let i = 0; i < redDigits.length && red.length < 6; i += 2) {
+                                                let num;
+                                                if (i + 1 < redDigits.length) {
+                                                    num = parseInt(redDigits.substring(i, i + 2));
+                                                } else {
+                                                    num = parseInt(redDigits.substring(i));
+                                                }
+                                                if (num >= 1 && num <= 33) red.push(num);
                                             }
-                                            if (num >= 1 && num <= 33) {
-                                                red.push(num);
+                                            if (red.length === 6) {
+                                                result.numbers.push({ red: red.sort((a, b) => a - b), blue });
+                                                console.log(`第${letter}注(备用): 红球=${red}, 蓝球=${blue}`);
                                             }
-                                        }
-                                        if (red.length === 6) {
-                                            result.numbers.push({ red: red.sort((a, b) => a - b), blue });
-                                            console.log(`第${letter}注(备用): 红球=${red}, 蓝球=${blue}`);
                                         }
                                     }
                                 }
                             }
                         }
                     }
-                }
-            });
-        }
-        
-        console.log('解析结果:', result);
-        return result;
-    }
-
-    // 计算中奖
-    function calculatePrize(userRed, userBlue, drawRed, drawBlue) {
-        const redMatch = userRed.filter(n => drawRed.includes(n)).length;
-        const blueMatch = userBlue === drawBlue ? 1 : 0;
-
-        if (redMatch === 6 && blueMatch === 1) return { level: 1, prize: 5000000 };
-        if (redMatch === 6 && blueMatch === 0) return { level: 2, prize: 200000 };
-        if (redMatch === 5 && blueMatch === 1) return { level: 3, prize: 3000 };
-        if ((redMatch === 5 && blueMatch === 0) || (redMatch === 4 && blueMatch === 1)) return { level: 4, prize: 200 };
-        if ((redMatch === 4 && blueMatch === 0) || (redMatch === 3 && blueMatch === 1)) return { level: 5, prize: 10 };
-        if (blueMatch === 1) return { level: 6, prize: 5 };
-
-        return { level: 0, prize: 0 };
-    }
-
-    // 验奖按钮
-    document.getElementById('checkBtn').addEventListener('click', async () => {
-        const resultDiv = document.getElementById('check-result');
-        checkBtn.disabled = true;
-        resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div>正在验奖...</div>';
-
-        try {
-            if (drawsData.length === 0) {
-                await loadData();
+                });
             }
-
-            let userNumbers = [];
-            let targetIssue = null;
             
-            if (checkMode === 'upload') {
-                // 使用之前OCR识别的结果
-                const parseResult = window.currentOCRResult;
+            console.log('解析结果:', result);
+            return result;
+        }
+
+        function calculatePrize(userRed, userBlue, drawRed, drawBlue) {
+            const redMatch = userRed.filter(n => drawRed.includes(n)).length;
+            const blueMatch = userBlue === drawBlue ? 1 : 0;
+
+            if (redMatch === 6 && blueMatch === 1) return { level: 1, prize: 5000000 };
+            if (redMatch === 6 && blueMatch === 0) return { level: 2, prize: 200000 };
+            if (redMatch === 5 && blueMatch === 1) return { level: 3, prize: 3000 };
+            if ((redMatch === 5 && blueMatch === 0) || (redMatch === 4 && blueMatch === 1)) return { level: 4, prize: 200 };
+            if ((redMatch === 4 && blueMatch === 0) || (redMatch === 3 && blueMatch === 1)) return { level: 5, prize: 10 };
+            if (blueMatch === 1) return { level: 6, prize: 5 };
+
+            return { level: 0, prize: 0 };
+        }
+
+        document.getElementById('checkBtn').addEventListener('click', async () => {
+            const resultDiv = document.getElementById('manual-result');
+            const checkBtn = document.getElementById('checkBtn');
+            checkBtn.disabled = true;
+            resultDiv.innerHTML = `
+                <div class="result-item">
+                    <div class="loading-container">
+                        <div class="loading-spinner"></div>
+                        <div class="loading-text">正在验奖...</div>
+                    </div>
+                </div>
+            `;
+
+            try {
+                if (drawsData.length === 0) await loadData();
+
+                let userNumbers = [];
+                let targetIssue = null;
                 
-                if (!parseResult || parseResult.numbers.length === 0) {
-                    resultDiv.innerHTML = '<div class="error">请先上传彩票图片进行识别</div>';
-                    checkBtn.disabled = false;
-                    return;
-                }
-                
-                userNumbers = parseResult.numbers;
-                targetIssue = parseResult.issue;
-            } else {
-                // 手动输入模式
                 const redInputs = document.querySelectorAll('.red-input');
                 const reds = [];
                 redInputs.forEach(input => {
                     const val = parseInt(input.value);
-                    if (!isNaN(val) && val >= 1 && val <= 33) {
-                        reds.push(val);
-                    }
+                    if (!isNaN(val) && val >= 1 && val <= 33) reds.push(val);
                 });
                 
                 const blueVal = parseInt(document.getElementById('blue-input').value);
                 const issueInput = document.getElementById('issue-input').value.trim();
                 
                 if (reds.length !== 6 || isNaN(blueVal) || blueVal < 1 || blueVal > 16) {
-                    resultDiv.innerHTML = '<div class="error">请输入完整的6个红球和1个蓝球</div>';
+                    resultDiv.innerHTML = `
+                        <div class="error-box">
+                            <div class="error-text">请输入完整的6个红球和1个蓝球</div>
+                        </div>
+                    `;
                     checkBtn.disabled = false;
                     return;
                 }
@@ -891,92 +1277,100 @@
                     blue: blueVal
                 }];
                 
-                if (issueInput) {
-                    targetIssue = issueInput;
-                }
-            }
+                if (issueInput) targetIssue = issueInput;
 
-            // 根据期号查找对应的开奖号码
-            let targetDraw = null;
-            if (targetIssue) {
-                targetDraw = drawsData.find(draw => draw.issue === targetIssue);
-                console.log('查找期号:', targetIssue, '找到:', targetDraw);
-            }
-            
-            // 如果未指定期号或未找到对应期号，使用最新一期
-            if (!targetDraw) {
-                targetDraw = drawsData[drawsData.length - 1];
+                let targetDraw = null;
                 if (targetIssue) {
-                    console.log(`未找到期号 ${targetIssue} 的数据，使用最新一期 ${targetDraw.issue}`);
+                    targetDraw = drawsData.find(draw => draw.issue === targetIssue);
+                    console.log('查找期号:', targetIssue, '找到:', targetDraw);
                 }
+                
+                if (!targetDraw) {
+                    targetDraw = drawsData[drawsData.length - 1];
+                    if (targetIssue) {
+                        console.log(`未找到期号 ${targetIssue}，使用最新一期 ${targetDraw.issue}`);
+                    }
+                }
+
+                const results = [];
+                userNumbers.forEach((num, idx) => {
+                    const prize = calculatePrize(num.red, num.blue, targetDraw.reds, targetDraw.blue);
+                    results.push({
+                        index: idx + 1,
+                        userRed: num.red,
+                        userBlue: num.blue,
+                        drawRed: targetDraw.reds,
+                        drawBlue: targetDraw.blue,
+                        prize
+                    });
+                });
+
+                renderCheckResults(results, targetDraw, targetIssue, 'manual-result');
+
+            } catch (error) {
+                console.error(error);
+                resultDiv.innerHTML = `
+                    <div class="error-box">
+                        <div class="error-text">验奖失败：${error.message}</div>
+                    </div>
+                `;
             }
 
-            const results = [];
+            checkBtn.disabled = false;
+        });
 
-            userNumbers.forEach((num, idx) => {
-                const prize = calculatePrize(num.red, num.blue, targetDraw.reds, targetDraw.blue);
-                results.push({
-                    index: idx + 1,
-                    userRed: num.red,
-                    userBlue: num.blue,
-                    drawRed: targetDraw.reds,
-                    drawBlue: targetDraw.blue,
-                    prize
-                });
-            });
+        function renderCheckResults(results, latestDraw, targetIssue, containerId) {
+            const container = document.getElementById(containerId);
+            const totalPrize = results.reduce((sum, r) => sum + r.prize.prize, 0);
+            const issueMismatch = targetIssue && targetIssue !== latestDraw.issue;
 
-            renderCheckResults(results, targetDraw, targetIssue);
-
-        } catch (error) {
-            console.error(error);
-            resultDiv.innerHTML = `<div class="error">验奖失败：${error.message}</div>`;
-        }
-
-        checkBtn.disabled = false;
-    });
-
-    function renderCheckResults(results, latestDraw, targetIssue) {
-        const container = document.getElementById('check-result');
-        const totalPrize = results.reduce((sum, r) => sum + r.prize.prize, 0);
-
-        // 检查期号是否匹配
-        const issueMismatch = targetIssue && targetIssue !== latestDraw.issue;
-
-        container.innerHTML = `
-            <div class="result-item">
-                <div class="result-header">
-                    <span class="result-title">🎯 第${latestDraw.issue}期开奖号码</span>
-                </div>
-                ${issueMismatch ? `<div style="color:#f5576c;font-size:12px;margin-bottom:10px;">注意：彩票期号 ${targetIssue} 未找到，使用最新一期数据</div>` : ''}
-                <div class="balls">
-                    ${latestDraw.reds.map(num => `<div class="ball red">${num.toString().padStart(2, '0')}</div>`).join('')}
-                    <div class="ball blue">${latestDraw.blue.toString().padStart(2, '0')}</div>
-                </div>
-            </div>
-            ${results.map(r => `
+            let html = `
                 <div class="result-item">
                     <div class="result-header">
-                        <span class="result-title">第 ${r.index} 注</span>
-                        <span class="result-prize">${r.prize.prize > 0 ? '¥' + r.prize.prize : '未中奖'}</span>
+                        <span class="result-title">第${latestDraw.issue}期开奖号码</span>
                     </div>
-                    <div class="balls">
-                        ${r.userRed.map(num => {
-                            const matched = r.drawRed.includes(num);
-                            return `<div class="ball red ${matched ? 'matched' : ''}">${num.toString().padStart(2, '0')}</div>`;
-                        }).join('')}
-                        <div class="ball blue ${r.userBlue === r.drawBlue ? 'matched' : ''}">${r.userBlue.toString().padStart(2, '0')}</div>
+                    ${issueMismatch ? `<div class="issue-hint">彩票期号 ${targetIssue} 未找到，使用最新一期</div>` : ''}
+                    <div class="balls-row" style="margin-top: ${issueMismatch ? '0' : '12px'};">
+                        ${latestDraw.reds.map(num => `<div class="ball ball-red">${num.toString().padStart(2, '0')}</div>`).join('')}
+                        <div class="ball ball-blue">${latestDraw.blue.toString().padStart(2, '0')}</div>
                     </div>
-                    ${r.prize.level > 0 ? `<div style="margin-top:10px;color:#667eea;font-weight:600;">恭喜！中得${r.prize.level}等奖</div>` : ''}
                 </div>
-            `).join('')}
-            <div class="result-item" style="background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;">
-                <div style="display:flex;justify-content:space-between;align-items:center;">
-                    <span style="font-weight:600;">总计</span>
-                    <span style="font-size:24px;font-weight:bold;">¥${totalPrize}</span>
+            `;
+
+            results.forEach(r => {
+                html += `
+                    <div class="result-item">
+                        <div class="result-header">
+                            <span class="result-title">第 ${r.index} 注</span>
+                            <span class="result-prize ${r.prize.prize > 0 ? 'win' : 'lose'}">${r.prize.prize > 0 ? '¥' + r.prize.prize : '未中奖'}</span>
+                        </div>
+                        <div class="balls-row">
+                            ${r.userRed.map(num => {
+                                const matched = r.drawRed.includes(num);
+                                return `<div class="ball ball-red ${matched ? 'matched' : ''}">${num.toString().padStart(2, '0')}</div>`;
+                            }).join('')}
+                            <div class="ball ball-blue ${r.userBlue === r.drawBlue ? 'matched' : ''}">${r.userBlue.toString().padStart(2, '0')}</div>
+                        </div>
+                        ${r.prize.level > 0 ? `<div class="result-level">恭喜！中得${r.prize.level}等奖</div>` : ''}
+                    </div>
+                `;
+            });
+
+            html += `
+                <div class="total-card">
+                    <div class="total-info">
+                        <span class="total-label">累计奖金</span>
+                        <span class="total-sub">${results.length} 注号码</span>
+                    </div>
+                    <div class="total-amount">
+                        <span class="total-yen">¥</span>
+                        <span class="total-value">${totalPrize.toLocaleString()}</span>
+                    </div>
                 </div>
-            </div>
-        `;
-    }
+            `;
+
+            container.innerHTML = html;
+        }
     </script>
 </body>
 </html>
