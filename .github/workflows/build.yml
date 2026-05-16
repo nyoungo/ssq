@@ -1,0 +1,87 @@
+name: Build Single-File Binaries
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pkg-build:
+    name: ${{ matrix.pkg_target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            pkg_target: node18-linux-x64
+            artifact_name: ssq-assistant-linux-x64
+            file_ext: ""
+          - os: ubuntu-22.04
+            pkg_target: node18-linux-arm64
+            artifact_name: ssq-assistant-linux-arm64
+            file_ext: ""
+          - os: windows-2022
+            pkg_target: node18-win-x64
+            artifact_name: ssq-assistant-win-x64
+            file_ext: ".exe"
+          - os: macos-14
+            pkg_target: node18-macos-arm64
+            artifact_name: ssq-assistant-macos-arm64
+            file_ext: ""
+          - os: macos-13
+            pkg_target: node18-macos-x64
+            artifact_name: ssq-assistant-macos-x64
+            file_ext: ""
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Build pkg Binary
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            VERSION="${GITHUB_REF_NAME}"
+          else
+            VERSION="dev-${GITHUB_RUN_NUMBER}"
+          fi
+          rm -rf dist
+          mkdir -p dist
+          OUTPUT="dist/${{ matrix.artifact_name }}-${VERSION}${{ matrix.file_ext }}"
+          npx pkg . --targets ${{ matrix.pkg_target }} --output "${OUTPUT}" --public --no-bytecode
+        shell: bash
+
+      - name: Ensure Release Exists (tag only)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists."
+          else
+            # Parallel matrix jobs may race here; ignore "already exists" and continue.
+            gh release create "$TAG" --verify-tag --generate-notes --title "$TAG" || true
+          fi
+          gh release view "$TAG" >/dev/null
+        shell: bash
+
+      - name: Upload Dist To Release (tag only)
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.ref_name }}" dist/* --clobber
+        shell: bash
