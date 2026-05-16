@@ -18,12 +18,10 @@ function getStaticPath() {
     if (!fs.existsSync(tempDir)) {
       fs.mkdirSync(tempDir, { recursive: true });
     }
-    // 将index.html写入临时目录
+    // 每次都重新写入index.html，确保是最新的
     const indexHtmlPath = path.join(tempDir, 'index.html');
-    if (!fs.existsSync(indexHtmlPath)) {
-      const indexHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
-      fs.writeFileSync(indexHtmlPath, indexHtml);
-    }
+    const indexHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+    fs.writeFileSync(indexHtmlPath, indexHtml);
     return tempDir;
   } else {
     return __dirname;
