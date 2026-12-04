@@ -1089,8 +1089,8 @@
 
         async function doOCR(file) {
             const formData = new FormData();
-            formData.append('file', file, 'lottery.jpg');
-            formData.append('need_location', 'false');
+            // 保留原始扩展名和类型，避免把 PNG/WebP 等误标成 JPG
+            formData.append('file', file, file.name || 'lottery.jpg');
 
             const response = await fetch(OCR_URL, {
                 method: 'POST',
@@ -1154,8 +1154,9 @@
                 });
             }
             
-            if (!result.issue && ocrResult.plain_text) {
-                const issueMatch = ocrResult.plain_text.match(/开奖期[：:]\s*(\d{6,7})/);
+            const plainText = ocrResult.plain_text || ocrResult.text || '';
+            if (!result.issue && plainText) {
+                const issueMatch = plainText.match(/开奖期[：:]\s*(\d{6,7})/);
                 if (issueMatch) {
                     result.issue = issueMatch[1];
                     console.log('从 plain_text 识别到开奖期:', result.issue);

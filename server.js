@@ -8,6 +8,8 @@ const fs = require('fs');
 
 const app = express();
 const PORT = process.env.PORT || (process.argv[2] ? parseInt(process.argv[2]) : 3000);
+// OCR 接口地址（文档：https://uapis.cn/docs/api-reference/post-image-ocr）
+const OCR_API_URL = 'https://uapis.cn/api/v1/image/ocr';
 
 // 获取静态文件目录，兼容pkg打包
 function getStaticPath() {
@@ -65,21 +67,29 @@ app.post('/api/ocr', upload.single('file'), async (req, res) => {
     }
 
     const form = new FormData();
-    form.append('file', req.file.buffer, { filename: req.file.originalname });
+    const fileOptions = { filename: req.file.originalname || 'image.jpg' };
+    // 仅在拿到真实图片类型时显式指定，避免 application/octet-stream 导致上游拒收
+    if (req.file.mimetype && req.file.mimetype.startsWith('image/')) {
+      fileOptions.contentType = req.file.mimetype;
+    }
+    form.append('file', req.file.buffer, fileOptions);
     form.append('need_location', 'false');
 
-    const response = await fetch('https://uapis.cn/api/v1/image/ocr', {
+    const response = await fetch(OCR_API_URL, {
       method: 'POST',
       body: form,
       headers: form.getHeaders()
     });
 
+    const result = await response.json().catch(() => ({}));
+
     if (!response.ok) {
-      console.error('[后端] OCR接口返回错误:', response.status);
-      return res.status(response.status).json({ error: `OCR接口请求失败: ${response.status}` });
+      // 文档错误格式：{ code, message }，优先透传上游错误信息
+      const message = result.message || result.error || `OCR接口请求失败: ${response.status}`;
+      console.error('[后端] OCR接口返回错误:', response.status, message);
+      return res.status(response.status).json({ error: message });
     }
 
-    const result = await response.json();
     console.log('[后端] OCR识别结果:', result);
     res.json(result);
   } catch (error) {
